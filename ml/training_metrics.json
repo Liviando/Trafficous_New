@@ -1,0 +1,18 @@
+{
+  "road_time": {
+    "mae_s": 2.137,
+    "r2": 0.9773
+  },
+  "road_cause_accuracy": 0.965,
+  "node_status_accuracy": 0.9183,
+  "node_cause_accuracy": 0.8917,
+  "kmeans": {
+    "n_groups": 3,
+    "group_names": {
+      "1": "low risk",
+      "2": "medium risk",
+      "0": "high risk"
+    },
+    "inertia": 1705.8628
+  }
+}

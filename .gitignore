@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+frontend/dist/
+
+# Generated training data
+ml/data/
+
+# Editor / OS
+.opencode/
+.DS_Store
