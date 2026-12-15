@@ -1,10 +1,11 @@
-import type { AnalyzeResponse, NetworkNode, Road } from './types'
+import type { AnalyzeResponse, NetworkNode, Road, SimulationSettings } from './types'
 
 export async function analyzeNetwork(
   nodes: NetworkNode[],
   roads: Road[],
   growthPct: number,
   years: number,
+  settings: SimulationSettings,
 ): Promise<AnalyzeResponse> {
   const res = await fetch('/api/analyze', {
     method: 'POST',
@@ -27,6 +28,7 @@ export async function analyzeNetwork(
       })),
       growth_pct: growthPct,
       years,
+      settings,
     }),
   })
   if (!res.ok) {

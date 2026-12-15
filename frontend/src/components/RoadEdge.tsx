@@ -1,6 +1,18 @@
 import { BaseEdge, EdgeLabelRenderer, getStraightPath, type EdgeProps } from '@xyflow/react'
-import { statusColor } from '../status'
+import { statusColor, statusLabel } from '../status'
 import type { RoadResult } from '../types'
+
+const STATUS_GLYPH: Record<string, string> = {
+  green: '✓',
+  yellow: '!',
+  red: '✕',
+}
+
+function dashPattern(status?: string | null): string | undefined {
+  if (status === 'yellow') return '10 4'
+  if (status === 'red') return '2 4'
+  return undefined
+}
 
 export default function RoadEdge({
   id,
@@ -12,7 +24,9 @@ export default function RoadEdge({
   data,
   selected,
 }: EdgeProps) {
-  const result = (data as { result?: RoadResult } | undefined)?.result
+  const edgeData = (data as { result?: RoadResult; baselineResult?: RoadResult } | undefined)
+  const result = edgeData?.result
+  const baselineResult = edgeData?.baselineResult
 
   const dx = targetX - sourceX
   const dy = targetY - sourceY
@@ -42,6 +56,17 @@ export default function RoadEdge({
 
   const analyzed = result?.analyzed === true
   const color = analyzed ? statusColor(result?.status) : statusColor('unanalyzed')
+  const status = result?.status ?? 'unanalyzed'
+  const glyph = STATUS_GLYPH[status] ?? '?'
+
+  let label = ''
+  if (analyzed && result?.load_ratio != null) {
+    label = `${glyph} ${result.load_ratio.toFixed(2)}`
+    if (baselineResult?.load_ratio != null) {
+      const delta = result.load_ratio - baselineResult.load_ratio
+      label += ` (${delta > 0 ? '+' : ''}${delta.toFixed(2)})`
+    }
+  }
 
   return (
     <>
@@ -52,7 +77,8 @@ export default function RoadEdge({
         style={{
           stroke: color,
           strokeWidth: selected ? 7 : 5,
-          strokeDasharray: analyzed ? undefined : '6 5',
+          strokeDasharray: analyzed ? dashPattern(result?.status) : '6 5',
+          strokeLinecap: 'round',
           opacity: analyzed ? 0.95 : 0.75,
         }}
       />
@@ -60,12 +86,13 @@ export default function RoadEdge({
         <EdgeLabelRenderer>
           <div
             className="edge-label"
+            title={`${statusLabel(result.status)} — load ratio ${result.load_ratio.toFixed(2)}`}
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               borderColor: color,
             }}
           >
-            {result.load_ratio.toFixed(2)}
+            {label}
           </div>
         </EdgeLabelRenderer>
       )}

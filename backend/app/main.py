@@ -69,7 +69,11 @@ def analyze(request: AnalyzeRequest) -> dict:
     if bundle is None:
         raise HTTPException(503, detail=load_error or "Models are not loaded")
     return bundle.analyze(
-        request.nodes, request.roads, growth_pct=request.growth_pct, years=request.years
+        request.nodes,
+        request.roads,
+        growth_pct=request.growth_pct,
+        years=request.years,
+        settings=request.settings,
     )
 
 

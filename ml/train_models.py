@@ -41,6 +41,7 @@ from app.analysis.formulas import (  # noqa: E402
     storage_vehicles,
     travel_time,
 )
+from app.analysis.rules import node_cause, road_cause  # noqa: E402
 from app.constants import (  # noqa: E402
     CAPACITY_PER_LANE,
     NODE_FEATURES,
@@ -70,38 +71,8 @@ MODELS_DIR = ROOT / "backend" / "models"
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-# ---------- the notebook's label rules ----------
-def road_cause(lanes: int, length_m: int, demand: int, n_incoming: int) -> str:
-    green = 1 / n_incoming
-    ratio = load_ratio(lanes, demand, green)
-    if ratio < OK_LIMIT:
-        return "No issue"
-    if queue_vehicles(demand, green) > storage_vehicles(lanes, length_m):
-        return "Road too short"
-    ratio_fewer_roads = load_ratio(lanes, demand, 1 / max(1, n_incoming - 1))
-    ratio_one_more_lane = load_ratio(lanes + 1, demand, green)
-    fewer_roads_fixes = ratio_fewer_roads < OK_LIMIT
-    more_lane_fixes = ratio_one_more_lane < OK_LIMIT
-    if fewer_roads_fixes and more_lane_fixes:
-        if ratio_fewer_roads < ratio_one_more_lane - 1e-9:
-            return "Shared green time"
-        return "Too narrow road"
-    if fewer_roads_fixes:
-        return "Shared green time"
-    if more_lane_fixes:
-        return "Too narrow road"
-    return "Volume overload"
-
-
-def node_cause(road_ratios: list[float], n_incoming: int) -> str:
-    n_over = sum(r >= OK_LIMIT for r in road_ratios)
-    if n_over == 0:
-        return "No issue"
-    if n_over == 1:
-        return "One problem road"
-    if n_incoming >= 5:
-        return "Too many roads sharing the signal"
-    return "Whole node overloaded"
+# Label rules live in backend/app/analysis/rules.py so training and the live
+# analysis always agree on the cause vocabulary.
 
 
 def risk_features(df: pd.DataFrame) -> pd.DataFrame:

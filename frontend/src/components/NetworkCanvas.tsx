@@ -24,6 +24,8 @@ export default function NetworkCanvas() {
   const nodes = useTraffic((s) => s.nodes)
   const roads = useTraffic((s) => s.roads)
   const analysis = useTraffic((s) => s.analysis)
+  const baseline = useTraffic((s) => s.baseline)
+  const compareBaseline = useTraffic((s) => s.compareBaseline)
   const selection = useTraffic((s) => s.selection)
   const scaleLengths = useTraffic((s) => s.scaleLengths)
   const moveNode = useTraffic((s) => s.moveNode)
@@ -39,6 +41,15 @@ export default function NetworkCanvas() {
   const roadResults = useMemo(
     () => new Map((analysis?.roads ?? []).map((r) => [r.id, r])),
     [analysis],
+  )
+  const baselineRoadResults = useMemo(
+    () =>
+      new Map(
+        compareBaseline && baseline
+          ? baseline.analysis.roads.map((r) => [r.id, r])
+          : [],
+      ),
+    [baseline, compareBaseline],
   )
 
   const rfNodes: Node[] = useMemo(
@@ -67,11 +78,14 @@ export default function NetworkCanvas() {
           target: road.to,
           type: 'road',
           selected: selection?.kind === 'road' && selection.id === road.id,
-          data: { result },
+          data: {
+            result,
+            baselineResult: baselineRoadResults.get(road.id),
+          },
           markerEnd: { type: MarkerType.ArrowClosed, color, width: 18, height: 18 },
         }
       }),
-    [roads, roadResults, selection],
+    [roads, roadResults, baselineRoadResults, selection],
   )
 
   const onNodesChange = useCallback(
